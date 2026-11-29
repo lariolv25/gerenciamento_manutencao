@@ -1,4 +1,5 @@
 import unittest
+from dataclasses import replace
 from apps.atendimentos.domain import Atendimento, DadosInvalidos
 from apps.atendimentos.services import ServicoAtendimentos
 from apps.priorizacao.policies import PrioridadeManual
@@ -15,6 +16,17 @@ class RepositorioFalso:
 
     def listar(self):
         return list(self.itens)
+
+    def obter_por_id(self, atendimento_id):
+        return next((a for a in self.itens if a.id == atendimento_id), None)
+
+    def atualizar_prioridade(self, atendimento_id, nova_prioridade):
+        for posicao, atendimento in enumerate(self.itens):
+            if atendimento.id == atendimento_id:
+                atualizado = replace(atendimento, prioridade=nova_prioridade)
+                self.itens[posicao] = atualizado
+                return atualizado
+        return None
 
 
 class TesteServicosSemBanco(unittest.TestCase):
@@ -33,3 +45,15 @@ class TesteServicosSemBanco(unittest.TestCase):
     def test_recusa_nome_vazio(self):
         with self.assertRaises(DadosInvalidos):
             self.servico.registrar(" ", "Serviço", "MEDIA")
+
+    def test_revisar_prioridade_do_atendimento(self):
+        cadastrado = self.servico.registrar("Cliente Fictício", "Serviço", "BAIXA")
+        alterado = self.servico.alterar_prioridade(cadastrado.id, "ALTA")
+        self.assertEqual(alterado.prioridade, "ALTA")
+        self.assertEqual(self.servico.listar_por_prioridade()[0].prioridade, "ALTA")
+
+    def test_revisao_de_prioridade_invalida_e_rejeitada(self):
+        cadastrado = self.servico.registrar("Cliente Fictício", "Serviço", "BAIXA")
+        with self.assertRaises(DadosInvalidos):
+            self.servico.alterar_prioridade(cadastrado.id, "URGENTISSIMA")
+        self.assertEqual(self.servico.listar_por_prioridade()[0].prioridade, "BAIXA")
