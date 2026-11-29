@@ -9,3 +9,9 @@ class RepositorioAtendimento(Protocol):
 
     def listar(self) -> list[Atendimento]:
         ...
+
+    def obter_por_id(self, atendimento_id: int) -> Atendimento | None:
+        ...
+
+    def atualizar_prioridade(self, atendimento_id: int, nova_prioridade: str) -> Atendimento | None:
+        ...

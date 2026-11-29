@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block titulo %}Editar prioridade · Gestão de Manutenção{% endblock %}
+{% block conteudo %}
+<h1>Editar prioridade</h1>
+<p>Atendimento fictício: <strong>{{ atendimento.nome_cliente }}</strong></p>
+<p>Classificação manual provisória: o profissional considera risco e duração sem cálculo automático.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% for campo in form %}
+    <div class="campo">
+      <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+      {{ campo }}
+      {% if campo.errors %}<div class="erro" role="alert">{{ campo.errors }}</div>{% endif %}
+    </div>
+  {% endfor %}
+  <button class="botao" type="submit">Salvar prioridade</button>
+  <a class="link-secundario" href="{% url 'inicio' %}">Cancelar</a>
+</form>
+{% endblock %}
