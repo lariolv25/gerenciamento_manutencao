@@ -25,3 +25,15 @@ class ServicoAtendimentos:
 
     def listar_por_prioridade(self) -> list[Atendimento]:
         return self.priorizacao.ordenar(self.repositorio.listar())
+
+    def obter_por_id(self, atendimento_id: int) -> Atendimento | None:
+        return self.repositorio.obter_por_id(atendimento_id)
+
+    def alterar_prioridade(self, atendimento_id: int, nova_prioridade: str) -> Atendimento:
+        """Permite revisão manual; não aplica pesos de risco/tempo ainda não validados."""
+        if nova_prioridade not in PRIORIDADES:
+            raise DadosInvalidos("Prioridade inválida.")
+        atendimento = self.repositorio.atualizar_prioridade(atendimento_id, nova_prioridade)
+        if atendimento is None:
+            raise LookupError("Atendimento não encontrado.")
+        return atendimento

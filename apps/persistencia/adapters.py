@@ -27,3 +27,13 @@ class DjangoAtendimentoAdapter:
 
     def listar(self) -> list[Atendimento]:
         return [_para_dominio(r) for r in AtendimentoModel.objects.all()]
+
+    def obter_por_id(self, atendimento_id: int) -> Atendimento | None:
+        registro = AtendimentoModel.objects.filter(pk=atendimento_id).first()
+        return _para_dominio(registro) if registro is not None else None
+
+    def atualizar_prioridade(self, atendimento_id: int, nova_prioridade: str) -> Atendimento | None:
+        registros = AtendimentoModel.objects.filter(pk=atendimento_id)
+        if not registros.update(prioridade=nova_prioridade):
+            return None
+        return _para_dominio(registros.get())

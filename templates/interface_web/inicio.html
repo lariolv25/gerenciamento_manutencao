@@ -8,7 +8,7 @@
   <div class="tabela-rolagem">
     <table>
       <caption>Atendimentos fictícios cadastrados</caption>
-      <thead><tr><th scope="col">Cliente</th><th scope="col">Serviço</th><th scope="col">Prioridade</th><th scope="col">Estado</th><th scope="col">Prazo</th></tr></thead>
+      <thead><tr><th scope="col">Cliente</th><th scope="col">Serviço</th><th scope="col">Prioridade</th><th scope="col">Estado</th><th scope="col">Prazo</th><th scope="col">Ações</th></tr></thead>
       <tbody>
         {% for a in atendimentos %}
         <tr>
@@ -17,6 +17,7 @@
           <td><strong>{{ a.prioridade }}</strong></td>
           <td>{{ a.estado }}</td>
           <td>{{ a.prazo_previsto|date:'d/m/Y'|default:'Não definido' }}</td>
+          <td><a href="{% url 'editar_prioridade' a.id %}">Editar prioridade</a></td>
         </tr>
         {% endfor %}
       </tbody>

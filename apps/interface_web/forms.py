@@ -15,3 +15,14 @@ class NovoAtendimentoForm(forms.Form):
         widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
         input_formats=["%Y-%m-%d"],
     )
+
+
+class EditarPrioridadeForm(forms.Form):
+    prioridade = forms.ChoiceField(
+        choices=[
+            ("ALTA", "Alta (provisória)"),
+            ("MEDIA", "Média (provisória)"),
+            ("BAIXA", "Baixa (provisória)"),
+        ],
+        label="Prioridade manual",
+    )
