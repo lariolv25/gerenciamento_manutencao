@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block titulo %}Cancelar serviço · Gestão de Manutenção{% endblock %}
+{% block conteudo %}
+<style>
+  .cancelamento-pagina { max-width: 620px; margin: 30px auto; }
+  .cancelamento-card { background: white; border: 1px solid #f5cb9d; border-radius: 16px; padding: 28px; }
+  .cancelamento-alerta { padding: 14px; color: #8f470c; background: #fff5ea; border-radius: 10px; }
+  .cancelamento-pagina form { margin: 0; padding: 0; border: 0; max-width: none; background: transparent; }
+  .cancelamento-acoes { display: flex; align-items: center; flex-wrap: wrap; gap: 15px; }
+  .botao-confirmar { background: #ad5b16; color: white; border: 0; border-radius: 10px;
+    font: inherit; font-weight: 700; padding: 11px 16px; cursor: pointer; }
+</style>
+<section class="cancelamento-pagina">
+  <div class="cancelamento-card">
+    <h1>Cancelar serviço?</h1>
+    <p class="cancelamento-alerta">O atendimento irá para a aba <strong>Cancelados</strong>, sem apagar o histórico.</p>
+    <p><strong>Cliente:</strong> {{ atendimento.nome_cliente }}</p>
+    <p><strong>Serviço:</strong> {{ atendimento.descricao }}</p>
+    {% if atendimento.estado == 'CONCLUIDO' %}
+      <p>Este atendimento já foi concluído e não pode ser cancelado.</p>
+      <a href="{% url 'inicio' %}?aba=concluidos">Voltar</a>
+    {% elif atendimento.estado == 'CANCELADO' %}
+      <p>Este atendimento já está cancelado.</p>
+      <a href="{% url 'inicio' %}?aba=cancelados">Voltar</a>
+    {% else %}
+      <form method="post">
+        {% csrf_token %}
+        <div class="cancelamento-acoes">
+          <button class="botao-confirmar" type="submit">Confirmar cancelamento</button>
+          <a href="{% url 'inicio' %}?aba=pendentes">Voltar sem cancelar</a>
+        </div>
+      </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

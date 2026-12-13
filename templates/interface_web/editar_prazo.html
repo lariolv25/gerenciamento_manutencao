@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block titulo %}Alterar prazo · Gestão de Manutenção{% endblock %}
+{% block conteudo %}
+<style>
+  .pagina-prazo { max-width: 620px; margin: 24px auto; }
+  .pagina-prazo h1 { margin-bottom: 8px; color: #142b4b; }
+  .pagina-prazo .resumo { color: #53657c; margin-bottom: 22px; }
+  .pagina-prazo form {
+    max-width: none; padding: 28px; background: white;
+    border: 1px solid #dce4ef; border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, .07);
+  }
+  .pagina-prazo input[type=date] { width: 100%; margin: 8px 0; padding: 12px; border-radius: 9px; }
+  .pagina-prazo .erro { color: #b42318; }
+  .pagina-prazo .ajuda { font-size: .9rem; color: #59697e; }
+  .pagina-prazo .acoes { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin-top: 18px; }
+  .pagina-prazo .cancelar { color: #23466c; font-weight: 600; }
+</style>
+
+<section class="pagina-prazo">
+  <h1>Alterar prazo de conclusão</h1>
+  <p class="resumo">Atendimento de <strong>{{ atendimento.nome_cliente }}</strong><br>
+    {{ atendimento.descricao }}</p>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="campo">
+      <label for="{{ form.prazo_previsto.id_for_label }}">{{ form.prazo_previsto.label }}</label>
+      {{ form.prazo_previsto }}
+      {% for erro in form.prazo_previsto.errors %}<p class="erro">{{ erro }}</p>{% endfor %}
+      <p class="ajuda">Deixe a data em branco para remover o prazo. Isso não modifica a data real de conclusão.</p>
+    </div>
+    <div class="acoes">
+      <button class="botao" type="submit">Salvar prazo</button>
+      <a class="cancelar" href="{% url 'inicio' %}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

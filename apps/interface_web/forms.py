@@ -33,3 +33,13 @@ class EditarPrioridadeForm(forms.Form):
         choices=[("ALTA", "Alta"), ("MEDIA", "Média"), ("BAIXA", "Baixa")],
         label="Prioridade manual",
     )
+
+class EditarPrazoForm(forms.Form):
+    prazo_previsto = forms.DateField(
+        label="Novo prazo previsto (opcional)",
+        required=False,
+        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+        input_formats=["%Y-%m-%d"],
+        help_text="Deixe vazio para remover o prazo previsto.",
+    )
+

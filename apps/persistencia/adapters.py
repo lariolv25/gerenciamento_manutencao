@@ -43,6 +43,12 @@ class DjangoAtendimentoAdapter:
             return None
         return _para_dominio(registros.get())
 
+    def atualizar_prazo(self, atendimento_id: int, novo_prazo: date | None) -> Atendimento | None:
+        registros = AtendimentoModel.objects.filter(pk=atendimento_id)
+        if not registros.update(prazo_previsto=novo_prazo):
+            return None
+        return _para_dominio(registros.get())
+
     def atualizar_estado(self, atendimento_id: int, estado: str,
                         concluido_em: date | None) -> Atendimento | None:
         registros = AtendimentoModel.objects.filter(pk=atendimento_id)

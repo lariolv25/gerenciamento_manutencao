@@ -2,7 +2,7 @@
 from datetime import date
 from .domain import (
     Atendimento, DadosInvalidos, PRIORIDADES, CATEGORIAS,
-    ESTADO_CONCLUIDO, ESTADO_EM_EXECUCAO,
+    ESTADO_CONCLUIDO, ESTADO_EM_EXECUCAO, ESTADO_CANCELADO,
 )
 from .ports import RepositorioAtendimento
 from apps.priorizacao.policies import PoliticaPrioridade, ServicoDePriorizacao
@@ -46,11 +46,48 @@ class ServicoAtendimentos:
             raise LookupError("Atendimento não encontrado.")
         return atendimento
 
+    def alterar_prazo(self, atendimento_id: int, novo_prazo: date | None) -> Atendimento:
+        """Atualiza somente o prazo previsto, sem alterar a data de conclusão."""
+        if novo_prazo is not None and not isinstance(novo_prazo, date):
+            raise DadosInvalidos("Informe uma data válida.")
+        atualizado = self.repositorio.atualizar_prazo(atendimento_id, novo_prazo)
+        if atualizado is None:
+            raise LookupError("Atendimento não encontrado.")
+        return atualizado
+
+    def cancelar_atendimento(self, atendimento_id: int) -> Atendimento:
+        """Cancela sem apagar o histórico; apenas serviços pendentes podem ser cancelados."""
+        atendimento = self.obter_por_id(atendimento_id)
+        if atendimento is None:
+            raise LookupError("Atendimento não encontrado.")
+        if atendimento.estado == ESTADO_CONCLUIDO:
+            raise DadosInvalidos("Um atendimento concluído não pode ser cancelado.")
+        if atendimento.estado == ESTADO_CANCELADO:
+            raise DadosInvalidos("O atendimento já está cancelado.")
+        atualizado = self.repositorio.atualizar_estado(atendimento_id, ESTADO_CANCELADO, None)
+        if atualizado is None:
+            raise LookupError("Atendimento não encontrado.")
+        return atualizado
+
+    def reativar_atendimento(self, atendimento_id: int) -> Atendimento:
+        """Retoma atendimento cancelado como EM_EXECUCAO."""
+        atendimento = self.obter_por_id(atendimento_id)
+        if atendimento is None:
+            raise LookupError("Atendimento não encontrado.")
+        if atendimento.estado != ESTADO_CANCELADO:
+            raise DadosInvalidos("Somente atendimentos cancelados podem ser reativados.")
+        atualizado = self.repositorio.atualizar_estado(atendimento_id, ESTADO_EM_EXECUCAO, None)
+        if atualizado is None:
+            raise LookupError("Atendimento não encontrado.")
+        return atualizado
+
     def concluir_atendimento(self, atendimento_id: int, hoje: date | None = None) -> Atendimento:
         """M01: conclui e registra a data, sem modificar a data se já concluído."""
         atendimento = self.obter_por_id(atendimento_id)
         if atendimento is None:
             raise LookupError("Atendimento não encontrado.")
+        if atendimento.estado == ESTADO_CANCELADO:
+            raise DadosInvalidos("Um atendimento cancelado não pode ser concluído; reative-o primeiro.")
         if atendimento.estado == ESTADO_CONCLUIDO:
             raise DadosInvalidos("O atendimento já está concluído.")
         atualizado = self.repositorio.atualizar_estado(
