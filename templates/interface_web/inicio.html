@@ -1,29 +1,207 @@
+
 {% extends 'base.html' %}
 {% block titulo %}Atendimentos · Gestão de Manutenção{% endblock %}
+
 {% block conteudo %}
+<style>
+  .lista-atendimentos {
+    display: grid;
+    gap: 16px;
+    margin-top: 14px;
+  }
+
+  .cartao-atendimento {
+    background: #fff;
+    border: 1px solid #d4dee8;
+    border-radius: 10px;
+    padding: 18px;
+  }
+
+  .cartao-atendimento h2 {
+    font-size: 1.15rem;
+    margin: 0 0 5px;
+    overflow-wrap: anywhere;
+  }
+
+  .descricao-atendimento {
+    margin: 0 0 16px;
+    color: #405269;
+    overflow-wrap: anywhere;
+  }
+
+  .dados-atendimento {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+    gap: 14px;
+    margin: 0;
+  }
+
+  .dados-atendimento div {
+    min-width: 0;
+  }
+
+  .dados-atendimento dt {
+    font-size: 0.85rem;
+    font-weight: 650;
+    color: #516174;
+    margin-bottom: 4px;
+  }
+
+  .dados-atendimento dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .acoes-atendimento {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-top: 1px solid #e5ecf4;
+    margin-top: 16px;
+    padding-top: 16px;
+  }
+
+  .acoes-atendimento form {
+    display: inline-block;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .acoes-atendimento .botao {
+    font-size: 0.9rem;
+    padding: 8px 14px;
+    white-space: nowrap;
+  }
+
+  .acao-editar {
+    display: inline-block;
+    color: #17375e;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 600px) {
+    .cartao-atendimento {
+      padding: 14px;
+    }
+
+    .dados-atendimento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
+
 <h1>Atendimentos</h1>
-<p>Lista em ordem de prioridade informada manualmente. Cálculo automático e capacidade diária ainda não foram validados.</p>
-<p><a class="botao" href="{% url 'novo_atendimento' %}">Registrar atendimento fictício</a></p>
+
+<p>
+  Ordem por categoria do serviço, depois prioridade manual e ID.
+  A regra de categorias é provisória e está pendente de
+  validação com o cliente.
+</p>
+
+<p>
+  <a class="botao" href="{% url 'novo_atendimento' %}">
+    Registrar atendimento fictício
+  </a>
+</p>
+
+<h2>Atendimentos fictícios cadastrados</h2>
+
 {% if atendimentos %}
-  <div class="tabela-rolagem">
-    <table>
-      <caption>Atendimentos fictícios cadastrados</caption>
-      <thead><tr><th scope="col">Cliente</th><th scope="col">Serviço</th><th scope="col">Prioridade</th><th scope="col">Estado</th><th scope="col">Prazo</th><th scope="col">Ações</th></tr></thead>
-      <tbody>
-        {% for a in atendimentos %}
-        <tr>
-          <td>{{ a.nome_cliente }}</td>
-          <td>{{ a.descricao }}</td>
-          <td><strong>{{ a.prioridade }}</strong></td>
-          <td>{{ a.estado }}</td>
-          <td>{{ a.prazo_previsto|date:'d/m/Y'|default:'Não definido' }}</td>
-          <td><a href="{% url 'editar_prioridade' a.id %}">Editar prioridade</a></td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+  <div class="lista-atendimentos">
+
+    {% for a in atendimentos %}
+      <article class="cartao-atendimento">
+
+        <h2>{{ a.nome_cliente }}</h2>
+
+        <p class="descricao-atendimento">
+          {{ a.descricao }}
+        </p>
+
+        <dl class="dados-atendimento">
+
+          <div>
+            <dt>Categoria</dt>
+            <dd>{{ a.categoria }}</dd>
+          </div>
+
+          <div>
+            <dt>Prioridade</dt>
+            <dd><strong>{{ a.prioridade }}</strong></dd>
+          </div>
+
+          <div>
+            <dt>Estado</dt>
+            <dd>{{ a.estado }}</dd>
+          </div>
+
+          <div>
+            <dt>Concluído em</dt>
+            <dd>
+              {{ a.concluido_em|date:'d/m/Y'|default:'—' }}
+            </dd>
+          </div>
+
+          <div>
+            <dt>Prazo previsto</dt>
+            <dd>
+              {{ a.prazo_previsto|date:'d/m/Y'|default:'Não definido' }}
+            </dd>
+          </div>
+
+        </dl>
+
+        <div class="acoes-atendimento">
+
+          <a class="acao-editar"
+             href="{% url 'editar_prioridade' a.id %}">
+            Editar prioridade
+          </a>
+
+          {% if a.estado == 'CONCLUIDO' %}
+
+            <form method="post"
+                  action="{% url 'reabrir_atendimento' a.id %}">
+              {% csrf_token %}
+              <button class="botao" type="submit">
+                Reabrir
+              </button>
+            </form>
+
+          {% else %}
+
+            <form method="post"
+                  action="{% url 'concluir_atendimento' a.id %}">
+              {% csrf_token %}
+              <button class="botao" type="submit">
+                Concluir
+              </button>
+            </form>
+
+          {% endif %}
+
+        </div>
+
+      </article>
+    {% endfor %}
+
   </div>
+
 {% else %}
-  <p>Nenhum atendimento fictício registrado. Utilize o botão acima para começar.</p>
+
+  <p>
+    Nenhum atendimento fictício registrado.
+    Utilize o botão acima para começar.
+  </p>
+
 {% endif %}
+
 {% endblock %}

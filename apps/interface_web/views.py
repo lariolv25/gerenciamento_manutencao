@@ -1,6 +1,9 @@
 from django.contrib import messages
 from django.http import Http404
 from django.shortcuts import redirect, render
+from django.views.decorators.http import require_POST
+from django.utils import timezone
+from apps.atendimentos.domain import DadosInvalidos
 from .container import criar_servico_atendimentos
 from .forms import NovoAtendimentoForm, EditarPrioridadeForm
 
@@ -44,3 +47,29 @@ def editar_prioridade(request, atendimento_id: int):
         "form": form,
         "atendimento": atendimento,
     })
+
+
+@require_POST
+def concluir_atendimento(request, atendimento_id: int):
+    try:
+        criar_servico_atendimentos().concluir_atendimento(atendimento_id, hoje=timezone.localdate())
+    except LookupError as erro:
+        raise Http404("Atendimento não encontrado") from erro
+    except DadosInvalidos as erro:
+        messages.error(request, str(erro))
+    else:
+        messages.success(request, "Atendimento concluído. Data registrada automaticamente.")
+    return redirect("inicio")
+
+
+@require_POST
+def reabrir_atendimento(request, atendimento_id: int):
+    try:
+        criar_servico_atendimentos().reabrir_atendimento(atendimento_id)
+    except LookupError as erro:
+        raise Http404("Atendimento não encontrado") from erro
+    except DadosInvalidos as erro:
+        messages.error(request, str(erro))
+    else:
+        messages.success(request, "Atendimento reaberto. Data anterior de conclusão removida.")
+    return redirect("inicio")
