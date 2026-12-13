@@ -1,3 +1,4 @@
+
 {% load static %}
 <!doctype html>
 <html lang="pt-br">
@@ -10,17 +11,29 @@
 <body>
   <header class="topo">
     <nav class="largura" aria-label="Navegação principal">
-      <a class="marca" href="{% url 'inicio' %}">Gestão de Manutenção</a>
-      <a href="{% url 'novo_atendimento' %}">Novo atendimento</a>
+      <a class="marca" href="{% url 'inicio' %}">
+        Gestão de Manutenção
+      </a>
+      <a href="{% url 'novo_atendimento' %}">
+        Novo Serviço de Manutenção
+      </a>
     </nav>
   </header>
+
   <main class="largura">
-    <p class="aviso"><strong>Protótipo acadêmico.</strong> Use somente dados fictícios. A prioridade manual e os estados estão em validação.</p>
     {% if messages %}
-      <div role="status" aria-live="polite">{% for msg in messages %}<p class="mensagem">{{ msg }}</p>{% endfor %}</div>
+      <div role="status" aria-live="polite">
+        {% for msg in messages %}
+          <p class="mensagem">{{ msg }}</p>
+        {% endfor %}
+      </div>
     {% endif %}
+
     {% block conteudo %}{% endblock %}
   </main>
-  <footer class="largura"><small>CSI410 — Engenharia de Software II · Esqueleto da Etapa 2</small></footer>
+
+  <footer class="largura">
+    <small>Gestão de Manutenção · Engenharia de Software II</small>
+  </footer>
 </body>
 </html>

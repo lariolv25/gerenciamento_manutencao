@@ -1,29 +1,466 @@
 {% extends 'base.html' %}
 {% block titulo %}Atendimentos · Gestão de Manutenção{% endblock %}
+
 {% block conteudo %}
-<h1>Atendimentos</h1>
-<p>Lista em ordem de prioridade informada manualmente. Cálculo automático e capacidade diária ainda não foram validados.</p>
-<p><a class="botao" href="{% url 'novo_atendimento' %}">Registrar atendimento fictício</a></p>
+<style>
+  .painel-topo {
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    color: #ffffff;
+    border-radius: 18px;
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+  }
+
+  .painel-topo h1 {
+    margin: 0 0 10px;
+    font-size: 2rem;
+  }
+
+  .painel-topo p {
+    margin: 0;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.92);
+  }
+
+  .acoes-topo {
+    margin-top: 18px;
+  }
+
+  .botao-principal {
+    display: inline-block;
+    background: #ffffff;
+    color: #17375e;
+    font-weight: 700;
+    text-decoration: none;
+    padding: 12px 18px;
+    border-radius: 10px;
+    transition: 0.2s ease;
+    box-shadow: 0 6px 18px rgba(255, 255, 255, 0.12);
+  }
+
+  .botao-principal:hover {
+    transform: translateY(-1px);
+    opacity: 0.96;
+  }
+
+  .subtitulo-pagina {
+    margin: 10px 0 18px;
+    color: #4b5563;
+    font-size: 1rem;
+  }
+
+  .lista-atendimentos {
+    display: grid;
+    gap: 18px;
+  }
+
+  .cartao-atendimento {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.06);
+    transition: 0.2s ease;
+  }
+
+  .cartao-atendimento:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.10);
+  }
+
+  .cabecalho-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .info-cliente h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    color: #111827;
+  }
+
+  .descricao-atendimento {
+    margin: 8px 0 0;
+    color: #4b5563;
+    line-height: 1.5;
+  }
+
+  .grupo-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+
+  .badge-categoria {
+    background: #e0f2fe;
+    color: #075985;
+  }
+
+  .badge-prioridade-alta {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  .badge-prioridade-media {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  .badge-prioridade-baixa {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .badge-estado-solicitado {
+    background: #e0e7ff;
+    color: #3730a3;
+  }
+
+  .badge-estado-execucao {
+    background: #ede9fe;
+    color: #6d28d9;
+  }
+
+  .badge-estado-concluido {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .grade-detalhes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+    margin: 18px 0;
+  }
+
+  .bloco-detalhe {
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 14px;
+  }
+
+  .bloco-detalhe .rotulo {
+    display: block;
+    font-size: 0.82rem;
+    color: #6b7280;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+
+  .bloco-detalhe .valor {
+    font-size: 1rem;
+    color: #111827;
+    font-weight: 700;
+  }
+
+  .acoes-atendimento {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+    padding-top: 16px;
+    border-top: 1px solid #e5e7eb;
+  }
+
+  .acoes-atendimento form {
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    max-width: none;
+    width: auto;
+  }
+
+  .link-editar {
+    display: inline-block;
+    text-decoration: none;
+    color: #1d4ed8;
+    font-weight: 700;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+  }
+
+  .link-editar:hover {
+    background: #dbeafe;
+  }
+
+  .botao-acao {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: 0.2s ease;
+  }
+
+  .botao-concluir {
+    background: #16a34a;
+    color: #ffffff;
+  }
+
+  .botao-concluir:hover {
+    background: #15803d;
+  }
+
+  .botao-reabrir {
+    background: #f59e0b;
+    color: #ffffff;
+  }
+
+  .botao-reabrir:hover {
+    background: #d97706;
+  }
+
+  .vazio {
+    background: #ffffff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 16px;
+    padding: 28px;
+    text-align: center;
+    color: #6b7280;
+  }
+
+  @media (max-width: 700px) {
+    .painel-topo {
+      padding: 22px;
+    }
+
+    .painel-topo h1 {
+      font-size: 1.6rem;
+    }
+
+    .cartao-atendimento {
+      padding: 18px;
+    }
+
+    .cabecalho-card {
+      flex-direction: column;
+    }
+
+    .grupo-badges {
+      justify-content: flex-start;
+    }
+  }
+
+  /* Abas de listagem e botão de exclusão */
+  .abas-atendimentos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0;
+    border-bottom: 1px solid #dce4ef;
+    padding-bottom: 12px;
+  }
+  .aba-atendimento {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: #e9eef5;
+    color: #28415d;
+    text-decoration: none;
+    font-weight: 700;
+    border: 1px solid transparent;
+  }
+  .aba-atendimento:hover { background: #d9e5f6; }
+  .aba-atendimento.ativa {
+    color: #fff;
+    background: #17375e;
+    border-color: #17375e;
+  }
+  .numero-aba {
+    border-radius: 99px;
+    padding: 2px 8px;
+    background: rgba(255,255,255,.32);
+    font-variant-numeric: tabular-nums;
+  }
+  .link-excluir {
+    display: inline-block;
+    color: #b42318;
+    background: #fff1f0;
+    border: 1px solid #ffc9c4;
+    font-size: .95rem;
+    font-weight: 700;
+    padding: 10px 14px;
+    border-radius: 10px;
+    text-decoration: none;
+  }
+  .link-excluir:hover { background: #ffe1dd; }
+
+  .badge-estado-cancelado { background: #fee2e2; color: #991b1b; }
+  .botao-reativar { border: 0; color: #fff; background: #2563eb;
+    border-radius: 10px; padding: 10px 14px; font-weight: 700; cursor: pointer; }
+  .link-cancelamento { display: inline-block; background: #fff5ea; color: #9a4c10;
+    border: 1px solid #f5cb9d; border-radius: 10px; padding: 10px 14px;
+    text-decoration: none; font-weight: 700; }
+</style>
+
+<div class="painel-topo">
+  <h1>Gestão de Atendimentos</h1>
+  <p>
+    Sistema para organizar serviços de manutenção com foco em prioridade,
+    categoria, andamento do atendimento e controle das conclusões.
+  </p>
+
+  <div class="acoes-topo">
+    <a class="botao-principal" href="{% url 'novo_atendimento' %}">
+      + Registrar Novo Serviço de Manutenção
+    </a>
+  </div>
+</div>
+
+<p class="subtitulo-pagina">
+  A listagem está ordenada por <strong>categoria do serviço</strong>, depois
+  por <strong>prioridade manual</strong> e, em seguida, por <strong>ID</strong>.
+</p>
+
+<nav class="abas-atendimentos" aria-label="Situação dos atendimentos">
+  <a class="aba-atendimento {% if aba_ativa == 'pendentes' %}ativa{% endif %}"
+     href="{% url 'inicio' %}?aba=pendentes"
+     {% if aba_ativa == 'pendentes' %}aria-current="page"{% endif %}>
+    Pendentes <span class="numero-aba">{{ total_pendentes }}</span>
+  </a>
+  <a class="aba-atendimento {% if aba_ativa == 'concluidos' %}ativa{% endif %}"
+     href="{% url 'inicio' %}?aba=concluidos"
+     {% if aba_ativa == 'concluidos' %}aria-current="page"{% endif %}>
+    Concluídos <span class="numero-aba">{{ total_concluidos }}</span>
+  </a>
+  <a class="aba-atendimento {% if aba_ativa == 'cancelados' %}ativa{% endif %}"
+     href="{% url 'inicio' %}?aba=cancelados"
+     {% if aba_ativa == 'cancelados' %}aria-current="page"{% endif %}>
+    Cancelados <span class="numero-aba">{{ total_cancelados }}</span>
+  </a>
+</nav>
+
 {% if atendimentos %}
-  <div class="tabela-rolagem">
-    <table>
-      <caption>Atendimentos fictícios cadastrados</caption>
-      <thead><tr><th scope="col">Cliente</th><th scope="col">Serviço</th><th scope="col">Prioridade</th><th scope="col">Estado</th><th scope="col">Prazo</th><th scope="col">Ações</th></tr></thead>
-      <tbody>
-        {% for a in atendimentos %}
-        <tr>
-          <td>{{ a.nome_cliente }}</td>
-          <td>{{ a.descricao }}</td>
-          <td><strong>{{ a.prioridade }}</strong></td>
-          <td>{{ a.estado }}</td>
-          <td>{{ a.prazo_previsto|date:'d/m/Y'|default:'Não definido' }}</td>
-          <td><a href="{% url 'editar_prioridade' a.id %}">Editar prioridade</a></td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+  <div class="lista-atendimentos">
+    {% for a in atendimentos %}
+      <article class="cartao-atendimento">
+        <div class="cabecalho-card">
+          <div class="info-cliente">
+            <h2>{{ a.nome_cliente }}</h2>
+            <p class="descricao-atendimento">{{ a.descricao }}</p>
+          </div>
+
+          <div class="grupo-badges">
+            <span class="badge badge-categoria">{{ a.categoria }}</span>
+
+            {% if a.prioridade == 'ALTA' %}
+              <span class="badge badge-prioridade-alta">Prioridade {{ a.prioridade }}</span>
+            {% elif a.prioridade == 'MEDIA' %}
+              <span class="badge badge-prioridade-media">Prioridade {{ a.prioridade }}</span>
+            {% else %}
+              <span class="badge badge-prioridade-baixa">Prioridade {{ a.prioridade }}</span>
+            {% endif %}
+
+            {% if a.estado == 'SOLICITADO' %}
+              <span class="badge badge-estado-solicitado">{% if a.estado == 'CANCELADO' %}Cancelado{% elif a.estado == 'EM_EXECUCAO' %}Em execução{% elif a.estado == 'CONCLUIDO' %}Concluído{% elif a.estado == 'SOLICITADO' %}Solicitado{% else %}{{ a.estado }}{% endif %}</span>
+            {% elif a.estado == 'EM_EXECUCAO' %}
+              <span class="badge badge-estado-execucao">{% if a.estado == 'CANCELADO' %}Cancelado{% elif a.estado == 'EM_EXECUCAO' %}Em execução{% elif a.estado == 'CONCLUIDO' %}Concluído{% elif a.estado == 'SOLICITADO' %}Solicitado{% else %}{{ a.estado }}{% endif %}</span>
+            {% elif a.estado == 'CANCELADO' %}
+<span class="badge badge-estado-cancelado">Cancelado</span>
+{% else %}
+              <span class="badge badge-estado-concluido">{% if a.estado == 'CANCELADO' %}Cancelado{% elif a.estado == 'EM_EXECUCAO' %}Em execução{% elif a.estado == 'CONCLUIDO' %}Concluído{% elif a.estado == 'SOLICITADO' %}Solicitado{% else %}{{ a.estado }}{% endif %}</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="grade-detalhes">
+          <div class="bloco-detalhe">
+            <span class="rotulo">Categoria</span>
+            <span class="valor">{{ a.categoria }}</span>
+          </div>
+
+          <div class="bloco-detalhe">
+            <span class="rotulo">Prioridade</span>
+            <span class="valor">{{ a.prioridade }}</span>
+          </div>
+
+          <div class="bloco-detalhe">
+            <span class="rotulo">Estado</span>
+            <span class="valor">{% if a.estado == 'CANCELADO' %}Cancelado{% elif a.estado == 'EM_EXECUCAO' %}Em execução{% elif a.estado == 'CONCLUIDO' %}Concluído{% elif a.estado == 'SOLICITADO' %}Solicitado{% else %}{{ a.estado }}{% endif %}</span>
+          </div>
+
+          <div class="bloco-detalhe">
+            <span class="rotulo">Concluído em</span>
+            <span class="valor">{{ a.concluido_em|date:'d/m/Y'|default:'—' }}</span>
+          </div>
+
+          <div class="bloco-detalhe">
+            <span class="rotulo">Prazo previsto</span>
+            <span class="valor">{{ a.prazo_previsto|date:'d/m/Y'|default:'Não definido' }}</span>
+          </div>
+        </div>
+
+        <div class="acoes-atendimento">
+          {% if a.estado != 'CANCELADO' %}
+
+          
+          
+          <a class="link-editar" href="{% url 'editar_prioridade' a.id %}">
+            Editar prioridade
+          </a>
+          <a class="link-editar" href="{% url 'editar_prazo' a.id %}">
+            Alterar prazo
+          </a>
+
+          {% if a.estado == 'CONCLUIDO' %}
+            <form method="post" action="{% url 'reabrir_atendimento' a.id %}">
+              {% csrf_token %}
+              <button class="botao-acao botao-reabrir" type="submit">
+                Reabrir
+              </button>
+            </form>
+          {% else %}
+            <form method="post" action="{% url 'concluir_atendimento' a.id %}">
+              {% csrf_token %}
+              <button class="botao-acao botao-concluir" type="submit">
+                Concluir
+              </button>
+            </form>
+          {% endif %}
+        
+            {% if a.estado != 'CONCLUIDO' %}
+              <a class="link-cancelamento" href="{% url 'cancelar_atendimento' a.id %}">
+                Cancelar serviço
+              </a>
+            {% endif %}
+          {% else %}
+            <form method="post" action="{% url 'reativar_atendimento' a.id %}">
+              {% csrf_token %}
+              <button class="botao-reativar" type="submit">Reativar serviço</button>
+            </form>
+          {% endif %}
+</div>
+      </article>
+    {% endfor %}
   </div>
 {% else %}
-  <p>Nenhum atendimento fictício registrado. Utilize o botão acima para começar.</p>
+  <div class="vazio">
+    <p><strong>Nenhum serviço nesta aba.</strong></p>
+    <p>{% if aba_ativa == 'concluidos' %}Ainda não há atendimentos concluídos.{% elif aba_ativa == 'cancelados' %}Ainda não há atendimentos cancelados.{% else %}Não há atendimentos pendentes no momento.{% endif %}</p>
+  </div>
 {% endif %}
+
 {% endblock %}

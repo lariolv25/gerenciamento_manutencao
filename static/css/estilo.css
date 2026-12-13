@@ -10,3 +10,32 @@ label{display:block;font-weight:650;margin-bottom:.35rem}input,textarea,select{w
 .link-secundario{margin-left:1rem}.erro{color:#a01010;margin-top:.3rem}.tabela-rolagem{overflow-x:auto}table{border-collapse:collapse;width:100%;background:white}
 th,td{text-align:left;padding:.75rem;border-bottom:1px solid #d9e0e7;vertical-align:top}th{background:#e5ecf4}caption{text-align:left;font-weight:bold;padding:.6rem 0}
 footer{color:#516174;margin-top:2rem} @media (max-width:600px) { .largura{padding:.85rem} th,td{padding:.5rem} }
+
+/* Corrige os formulários dentro da tabela */
+.tabela-rolagem td form {
+    display: inline-block;
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+    max-width: none;
+    border-radius: 0;
+}
+
+/* Organiza a coluna de ações */
+.tabela-rolagem td:last-child {
+    white-space: nowrap;
+    min-width: 190px;
+}
+
+/* Botões menores dentro da tabela */
+.tabela-rolagem td button {
+    padding: 6px 10px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+/* Permite rolagem horizontal quando necessário */
+.tabela-rolagem {
+    overflow-x: auto;
+}
