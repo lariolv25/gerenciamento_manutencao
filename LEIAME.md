@@ -1,11 +1,17 @@
 # Leia-me - Sistema de Gerenciamento de Serviços de Manutenção
 
 **Disciplina:** CSI410 - Engenharia de Software II (UFOP, 2026/2)
+
 **Projeto:** individual - identificação: G06
+
 **Responsável:** Larissa Kethen Gonçalves Oliveira
+
 **Cliente:** profissional autônomo de manutenção — Geraldo Palmeira Brasil
+
 **Repositório:** https://github.com/lariolv25/gerenciamento_manutencao
+
 **Release:** v1.0
+
 **Branch consultada:** `main`, commit `d4422ff` (14/12/2026)
 
 ## 1. Objetivo
